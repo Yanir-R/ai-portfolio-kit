@@ -184,9 +184,29 @@
     display: flex;
     gap: var(--sp-2);
 }
+/* The download button points down, at the file, instead of the usual arrow. */
+[dir] .cvm .tb .btn[download]::after {
+    content: '↓';
+}
+[dir] .cvm .tb .btn[download]:hover::after {
+    transform: translateY(2px);
+}
 .cvm .tb .cv-lang [aria-pressed='true'] {
     background: var(--ink);
     color: #fff;
+}
+/* On a phone the switch shares the first row with the download (site.css). */
+@media (max-width: 640px) {
+    .cvm .tb .cv-lang {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+    }
+    .cvm .tb .cv-lang .btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding-inline: 8px;
+    }
 }
 @media (max-width: 720px) {
     .cvs {

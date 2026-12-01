@@ -105,6 +105,8 @@ Error: Production build is missing backendUrl and url.
 
 Every post, article and project page has its own card instead: `seo/share.mts` decides what each one says (kind, title with its last clause highlighted, a line on the page, and the page's image or a verbatim `share_quote` from `backend/docs/writing-index.json`), and `npm run build` ends with `scripts/share-cards.mjs`, which draws them with Chromium into `dist/share/` at the paths the pages' `og:image` names. Run `npx playwright install chromium` once before building locally. A title that does not fit even at the smallest size fails the build.
 
+The CV window's download button offers a one-page PDF in the language its switch shows. `npm run build` prints both after the cards, with `scripts/cv-pdf.mjs`: it serves the built site, opens the CV window and prints the sheet itself into `dist/cv/`, so editing `src/copy/cv.ts` updates the PDFs too. A sheet that does not fit one page fails the build.
+
 ## Deployment
 
 Pushing to `main` runs `verify` (typecheck, lint, format, preview-copy check, build, `npm audit`) and then deploys to Cloudflare Pages via `wrangler pages deploy`. Pull requests run `verify` only.
