@@ -6721,14 +6721,18 @@ video.w-v {
     .cvm .tb {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        /* Buttons in a row stay one height, even where a label wraps. */
+        align-items: stretch;
     }
     .cvm .tb .btn {
         justify-content: center;
         text-align: center;
     }
-    /* The download, when offered, spans the row above the two share buttons. */
+    /* The download sits beside the language switch it follows, in the first
+       row; the two share buttons take the row below. */
     .cvm .tb .btn[download] {
-        grid-column: 1/-1;
+        grid-column: 1;
+        grid-row: 1;
     }
 }
 

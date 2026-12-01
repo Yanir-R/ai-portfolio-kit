@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { CV } from '@/copy/site';
 import { CV_DOC, CvDoc } from '@/copy/cv';
-import { FEATURES } from '@/constants/links';
 import { Lang } from '@/i18n/lang';
 import { useLang } from '@/i18n/useLang';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
@@ -10,13 +9,16 @@ import { useDialogFocus } from '@/hooks/useDialogFocus';
  * The CV, opened over the page, as a sheet laid out like Yanir's CV document.
  * It opens in English, as the document is written, and switches to Hebrew for
  * whoever prefers it. It can be passed on by email or WhatsApp as a link that
- * opens this window again (#cv).
- *
- * The PDF download is behind FEATURES.cvPdf, off until a public PDF is
- * published.
+ * opens this window again (#cv), or downloaded as a PDF in the language the
+ * switch shows.
  */
 export const CV_HASH = '#cv';
-const CV_PDF_PATH = '/cv.pdf';
+
+/**
+ * The PDFs the download button offers, one per language. scripts/cv-pdf.mjs
+ * prints them from this same sheet at build time; keep the names in step.
+ */
+const CV_FILES: Record<Lang, string> = { en: 'Yanir-Rot-CV.pdf', he: 'Yanir-Rot-CV-Hebrew.pdf' };
 
 /** Bullet text with **bold** highlights. */
 const Rich: React.FC<{ text: string }> = ({ text }) => (
@@ -151,11 +153,14 @@ const CvDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     </button>
                 </div>
                 <div className="tb">
-                    {FEATURES.cvPdf && (
-                        <a className="btn sm" download="Yanir-Rot-CV.pdf" href={CV_PDF_PATH}>
-                            {copy.download}
-                        </a>
-                    )}
+                    <a
+                        className="btn sm"
+                        download={CV_FILES[docLang]}
+                        href={`/cv/${CV_FILES[docLang]}`}
+                        aria-label={copy.downloadLabel[docLang]}
+                    >
+                        {copy.download}
+                    </a>
                     <a
                         className="btn sm line"
                         href={`mailto:?subject=${encodeURIComponent(copy.shareSubject)}&body=${encodeURIComponent(share)}`}

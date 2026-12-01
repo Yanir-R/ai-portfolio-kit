@@ -1,4 +1,4 @@
-import { Localized } from '@/i18n/lang';
+import { Lang, Localized } from '@/i18n/lang';
 
 /*
  * Copy for the parts every page shares: the top bar, the hiring band, the
@@ -122,6 +122,8 @@ export interface CvCopy {
     title: string;
     close: string;
     download: string;
+    /** The download button's spoken name, naming the file's language. */
+    downloadLabel: Record<Lang, string>;
     byEmail: string;
     byWhatsapp: string;
     /** Subject and body of the share message; the link is appended. */
@@ -136,7 +138,11 @@ export const CV: Localized<CvCopy> = {
     he: {
         title: 'קורות חיים · יניר רוט',
         close: 'סגירה',
-        download: 'הורדת PDF',
+        download: 'הורדה',
+        downloadLabel: {
+            he: 'הורדת קורות החיים בעברית (PDF)',
+            en: 'הורדת קורות החיים באנגלית (PDF)',
+        },
         byEmail: 'שליחה במייל',
         byWhatsapp: 'שליחה בוואטסאפ',
         shareSubject: 'יניר רוט, קורות חיים',
@@ -147,7 +153,11 @@ export const CV: Localized<CvCopy> = {
     en: {
         title: 'CV · Yanir Rot',
         close: 'Close',
-        download: 'Download PDF',
+        download: 'Download',
+        downloadLabel: {
+            he: 'Download the CV in Hebrew (PDF)',
+            en: 'Download the CV in English (PDF)',
+        },
         byEmail: 'Send by email',
         byWhatsapp: 'Send on WhatsApp',
         shareSubject: 'Yanir Rot, CV',

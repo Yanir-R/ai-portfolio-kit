@@ -35,10 +35,7 @@ export const whatsappUrl = (text?: string): string =>
  * all, so nothing half-working reaches a visitor.
  *
  *   whatsapp  - the WhatsApp routes, on when the build has a number.
- *   cvPdf     - a CV file to download. While off, the CV dialog shows the
- *               on-site view only.
  */
 export const FEATURES = {
     whatsapp: WHATSAPP_NUMBER.length > 0,
-    cvPdf: false,
 } as const;
