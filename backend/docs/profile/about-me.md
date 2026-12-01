@@ -14,7 +14,7 @@ That is where I learned that the hard part of AI starts after the demo works. A 
 
 Since September 2026 I have been building [PersonaKit](https://personakit.me) as its creator and lead developer. It is open-source personal AI memory: every memory links to its source, and you decide what is kept. It is free to download and use, and the docs are [here](https://personakit.me/docs).
 
-Alongside it I run more than 40 agents of my own for research, content, cloud monitoring and operations, and every sensitive action they take waits for my approval. And I build agents and systems for clients, as a freelancer.
+Alongside it I run more than 45 agents of my own for research, content, cloud monitoring and operations, and every sensitive action they take waits for my approval. And I build agents and systems for clients, as a freelancer.
 
 ## What matters to me
 

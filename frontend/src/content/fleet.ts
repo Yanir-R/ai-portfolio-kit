@@ -109,16 +109,36 @@ export const FLEET_GROUPS: FleetGroup[] = [
                 en: 'A good opportunity is gone within a day. Someone has to see it.',
             },
             {
-                he: 'קוד שלא נבדק לא עולה לאוויר.',
-                en: "Code that wasn't reviewed doesn't go live.",
-            },
-            {
                 he: 'שקף ראשון לוקח שעה. טיוטה מוכנה לוקחת דקה.',
                 en: 'A first slide takes an hour. A ready draft takes a minute.',
             },
             {
                 he: 'מי שכתב לא רואה את הטעויות של עצמו.',
                 en: "Whoever wrote it doesn't see their own mistakes.",
+            },
+        ],
+    },
+    {
+        name: {
+            he: 'פיתוח',
+            en: 'Development',
+        },
+        why: {
+            he: 'כי קוד שנכתב עם סוכנים צריך מישהו שמחבר בין המשימה, הקוד והבדיקה.',
+            en: 'Because code written with agents needs someone to connect the task, the code and the review.',
+        },
+        lead: {
+            he: 'מחלק את עבודת הפיתוח. שום שינוי לא נכנס בלי אישור שלי.',
+            en: 'Hands out the development work. No change goes in without my approval.',
+        },
+        agents: [
+            {
+                he: 'קוד שלא נבדק לא עולה לאוויר.',
+                en: "Code that wasn't reviewed doesn't go live.",
+            },
+            {
+                he: 'כל שינוי בקוד נשמר עם היסטוריה: מי שינה מה, ולמה.',
+                en: 'Every code change is kept with its history: who changed what, and why.',
             },
         ],
     },
@@ -175,6 +195,30 @@ export const FLEET_GROUPS: FleetGroup[] = [
             {
                 he: 'רוב התגובות רעש. צריך למצוא את האחת.',
                 en: 'Most replies are noise. You need to find the one.',
+            },
+        ],
+    },
+    {
+        name: {
+            he: 'פייסבוק',
+            en: 'Facebook',
+        },
+        why: {
+            he: 'כי את העסק בפייסבוק צריך לנהל לפי הנתונים: לייקים, תגובות, ומה באמת עובד.',
+            en: 'Because a business on Facebook should be run by its numbers: likes, comments and what actually works.',
+        },
+        lead: {
+            he: 'אוסף, מנתח ומכין. שום פוסט לא עולה בלי אישור שלי.',
+            en: 'Collects, analyzes and prepares. No post goes up without my approval.',
+        },
+        agents: [
+            {
+                he: 'לייקים ותגובות מספרים מה עבד. מישהו צריך לקרוא אותם.',
+                en: 'Likes and comments tell you what worked. Someone has to read them.',
+            },
+            {
+                he: 'פוסט מוכן מחכה ללחיצה שלי. הוא לא עולה לבד.',
+                en: "A ready post waits for my click. It doesn't go up on its own.",
             },
         ],
     },
@@ -294,12 +338,32 @@ export const FLEET_DIRECT: { name: Line; why: Line; agents: Line[] } = {
     ],
 };
 
+/*
+ * The fleet's size in one place. FLEET_SIZE is counted from the lists above,
+ * so the drawing, the tiles and the project page always agree with each other.
+ * FLEET_CLAIM is the round number the site's copy publishes ("more than 45
+ * agents"); raise it when the fleet passes the next round number. Copy that
+ * cannot import it (the chat's documents, the CV) is checked against it by
+ * backend/tests/test_fleet_claim.py.
+ */
+export const FLEET_CLAIM = 45;
+
+const SUB_COUNT = FLEET_GROUPS.reduce((n, g) => n + g.agents.length, 0);
+
+/** Every agent: the head, one lead per group, the sub-agents and the direct reports. */
+export const FLEET_SIZE = 1 + FLEET_GROUPS.length + SUB_COUNT + FLEET_DIRECT.agents.length;
+
+/** The published claim, as it reads inside a sentence. */
+export const FLEET_CLAIM_TEXT: Localized<string> = {
+    he: `מעל ${FLEET_CLAIM} סוכנים`,
+    en: `more than ${FLEET_CLAIM} agents`,
+};
+
 export type FleetLayer = 'head' | 'lead' | 'sub' | 'dir';
 
 /*
  * One card per number tile: the idea of that layer, kept abstract.
- * The counts are what a visitor sees on the tiles; "25+" rather than the exact
- * number, because the published claim is "more than 40 agents".
+ * The counts on the tiles are counted from the lists above.
  */
 export const FLEET_LAYERS: {
     id: FleetLayer;
@@ -330,7 +394,7 @@ export const FLEET_LAYERS: {
     },
     {
         id: 'lead',
-        count: '7',
+        count: String(FLEET_GROUPS.length),
         label: { he: 'ראשי קבוצות', en: 'Group leads' },
         title: { he: 'ראשי הקבוצות', en: 'The group leads' },
         why: {
@@ -348,7 +412,7 @@ export const FLEET_LAYERS: {
     },
     {
         id: 'sub',
-        count: '25+',
+        count: String(SUB_COUNT),
         label: { he: 'תתי־סוכנים', en: 'Sub-agents' },
         title: { he: 'תתי־הסוכנים', en: 'The sub-agents' },
         why: {
@@ -366,7 +430,7 @@ export const FLEET_LAYERS: {
     },
     {
         id: 'dir',
-        count: '7',
+        count: String(FLEET_DIRECT.agents.length),
         label: { he: 'מדווחים ישירות', en: 'Direct reports' },
         title: { he: 'מדווחים ישירות', en: 'Direct reports' },
         why: {
@@ -410,7 +474,7 @@ export const FLEET_UI: Localized<{
     moreAgents: (n: number) => string;
 }> = {
     he: {
-        chartLabel: 'מערך הסוכנים: סוכן ראשי במרכז, שבע קבוצות סביבו',
+        chartLabel: `מערך הסוכנים: סוכן ראשי במרכז, ו־${FLEET_GROUPS.length} קבוצות סביבו`,
         groupsLabel: 'קבוצות הסוכנים',
         filterLabel: 'סינון השרטוט',
         keyLabel: 'מקרא השרטוט',
@@ -431,7 +495,7 @@ export const FLEET_UI: Localized<{
         moreAgents: (n) => (n === 1 ? 'עוד סוכן אחד' : `עוד ${n} סוכנים`),
     },
     en: {
-        chartLabel: 'The agent fleet: a head agent in the centre, seven groups around it',
+        chartLabel: `The agent fleet: a head agent in the centre, with ${FLEET_GROUPS.length} groups around it`,
         groupsLabel: 'Agent groups',
         filterLabel: 'Filter the chart',
         keyLabel: 'Chart key',

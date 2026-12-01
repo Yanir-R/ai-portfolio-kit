@@ -860,7 +860,7 @@ export const llmsTxt = (siteUrl: string, pages: Page[]) =>
         '',
         '## What he offers',
         '',
-        '- AI agents that do real work inside your processes, with evidence for what they did and a person in control. He runs more than 40 agents of his own every day.',
+        '- AI agents that do real work inside your processes, with evidence for what they did and a person in control. He runs more than 45 agents of his own every day.',
         '- Custom CRM systems, built around the client and ready for AI. AI goes in only after the system is stable.',
         '- Tailored systems for small professional offices: law offices, accountants and similar practices.',
         '- Making an existing LLM system reliable: grounding, hallucination prevention, token cost, AI code review.',

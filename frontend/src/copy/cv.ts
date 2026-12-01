@@ -78,7 +78,7 @@ export const CV_DOC: Localized<CvDoc> = {
                 bullets: [
                     'Building PersonaKit, open-source personal AI memory you can inspect, correct and take anywhere: it proposes short memories from local Claude Code and Codex sessions, each with the quote behind it.',
                     'Built review-engine, a review gate for coding-agent pull requests: a deterministic evidence pack, focused AI review lenses, then a verdict - **about 90 PRs in two days** across PersonaKit and personal projects.',
-                    'Run a **40+ agent system** for research, content, cloud monitoring and business operations, with a written contract per agent, approval tiers for risky actions and one append-only audit log.',
+                    'Run a **45+ agent system** for research, content, cloud monitoring and business operations, with a written contract per agent, approval tiers for risky actions and one append-only audit log.',
                     'Freelance AI development: agents and LLM features end to end, reliability for existing agents, and GCP setup, monitoring and cost control.',
                 ],
             },
@@ -182,7 +182,7 @@ export const CV_DOC: Localized<CvDoc> = {
                 bullets: [
                     'בונה את PersonaKit, זיכרון AI אישי בקוד פתוח שאפשר לבדוק, לתקן ולקחת לכל מקום. הכלי מציע זיכרונות קצרים מתוך סשנים מקומיים של Claude Code ו-Codex, וכל זיכרון מגיע עם הציטוט שעליו הוא מבוסס.',
                     'בניתי את review-engine, שער בדיקה ל-pull requests של סוכני קוד: חבילת ראיות דטרמיניסטית, כמה זוויות בדיקה ממוקדות של AI, ואז הכרעה. **כ-90 PRs ביומיים** ב-PersonaKit ובפרויקטים אישיים.',
-                    'מפעיל **מערכת של יותר מ-40 סוכנים** למחקר, תוכן, ניטור ענן ותפעול עסקי, עם חוזה כתוב לכל סוכן, רמות אישור לפעולות רגישות, ויומן ביקורת אחד שאי אפשר למחוק ממנו.',
+                    'מפעיל **מערכת של מעל 45 סוכנים** למחקר, תוכן, ניטור ענן ותפעול עסקי, עם חוזה כתוב לכל סוכן, רמות אישור לפעולות רגישות, ויומן ביקורת אחד שאי אפשר למחוק ממנו.',
                     'פיתוח AI כפרילנסר: סוכנים ופיצ׳רים מבוססי LLM מקצה לקצה, שיפור האמינות של סוכנים קיימים, והקמה, ניטור ובקרת עלויות ב-GCP.',
                 ],
             },
