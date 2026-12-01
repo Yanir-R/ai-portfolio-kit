@@ -204,8 +204,8 @@ export const FLEET_GROUPS: FleetGroup[] = [
             en: 'Facebook',
         },
         why: {
-            he: 'כי הרבה עסקים קטנים בישראל מדברים בפייסבוק, לא בלינקדאין.',
-            en: 'Because many small businesses in Israel talk on Facebook, not on LinkedIn.',
+            he: 'כי את העסק בפייסבוק צריך לנהל לפי הנתונים: לייקים, תגובות, ומה באמת עובד.',
+            en: 'Because a business on Facebook should be run by its numbers: likes, comments and what actually works.',
         },
         lead: {
             he: 'אוסף, מנתח ומכין. שום פוסט לא עולה בלי אישור שלי.',
@@ -213,8 +213,8 @@ export const FLEET_GROUPS: FleetGroup[] = [
         },
         agents: [
             {
-                he: 'השיחות החשובות קורות בקבוצות, ונעלמות מהר.',
-                en: 'The important conversations happen in groups, and vanish fast.',
+                he: 'לייקים ותגובות מספרים מה עבד. מישהו צריך לקרוא אותם.',
+                en: 'Likes and comments tell you what worked. Someone has to read them.',
             },
             {
                 he: 'פוסט מוכן מחכה ללחיצה שלי. הוא לא עולה לבד.',
