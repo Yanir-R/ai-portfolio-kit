@@ -6,7 +6,7 @@ import { SpineNode } from '@/components/home/Spine';
 import FleetSun from '@/components/home/FleetSun';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 
-/** "More than 40 agents. One head.": the sun drawing and three cases from the fleet's log. */
+/** "More than N agents. One head.": the sun drawing and three cases from the fleet's log. */
 const FleetSection: React.FC = () => {
     const { t } = useLang();
     const copy = t(HOME).fleet;

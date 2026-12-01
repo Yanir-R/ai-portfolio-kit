@@ -1,4 +1,5 @@
 import { Localized } from '@/i18n/lang';
+import { FLEET_CLAIM } from '@/content/fleet';
 
 /*
  * The home page's fixed copy, section by section, in both languages.
@@ -186,7 +187,7 @@ export const HOME: Localized<HomeCopy> = {
         },
         fleet: {
             tagline: 'מערך הסוכנים שלי',
-            title: 'יותר מ־40 סוכנים.',
+            title: `מעל ${FLEET_CLAIM} סוכנים.`,
             em: 'ראש אחד.',
             text: 'לפני שאני בונה סוכנים לכם, אני מריץ אותם אצלי כל יום. כל נקודה היא סוכן אחד. עברו עליה עם העכבר, או הקישו עליה, כדי לראות למה הוא קיים.',
             textPhone:
@@ -241,7 +242,7 @@ export const HOME: Localized<HomeCopy> = {
                 {
                     year: '2026',
                     label: 'Trinity',
-                    text: 'סוכנים ומערכות לעסקים: Trinity Legal בפיילוט עם לקוחות, יותר מ־40 סוכנים שרצים אצלי כל יום, ו־PersonaKit בקוד פתוח.',
+                    text: `סוכנים ומערכות לעסקים: Trinity Legal בפיילוט עם לקוחות, מעל ${FLEET_CLAIM} סוכנים שרצים אצלי כל יום, ו־PersonaKit בקוד פתוח.`,
                 },
             ],
         },
@@ -416,7 +417,7 @@ export const HOME: Localized<HomeCopy> = {
         },
         fleet: {
             tagline: 'My agent fleet',
-            title: 'More than 40 agents.',
+            title: `More than ${FLEET_CLAIM} agents.`,
             em: 'One head.',
             text: 'Before I build agents for you, I run them myself every day. Each dot is one agent. Hover over it, or tap it, to see why it exists.',
             textPhone:

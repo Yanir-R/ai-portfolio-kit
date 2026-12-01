@@ -3323,9 +3323,9 @@ a.il {
 #sun[data-f='sub'] .sub {
     opacity: 1;
 }
-#sun[data-f='dir'] .ray[data-i='7'] .ln,
+#sun[data-f='dir'] .ray.direct .ln,
 #sun[data-f='lead'] .ray text,
-#sun[data-f='lead'] .ray:not([data-i='7']) .ln.sp,
+#sun[data-f='lead'] .ray:not(.direct) .ln.sp,
 #sun[data-f='sub'] .ln.br {
     opacity: 1;
 }
@@ -4386,7 +4386,7 @@ summary::after {
     stroke: var(--ink);
     fill: var(--tint);
 }
-#sun .ray[data-i='7'] .ln {
+#sun .ray.direct .ln {
     stroke: var(--ink);
     stroke-dasharray: 4 3;
 }

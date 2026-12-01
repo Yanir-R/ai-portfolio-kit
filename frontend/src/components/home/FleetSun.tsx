@@ -13,7 +13,7 @@ import { Localized } from '@/i18n/lang';
 
 /*
  * The fleet as a sun. Geometry is computed once from the data: the head in
- * the centre, seven rays of groups, and the direct reports on short spokes
+ * the centre, one ray per group, and the direct reports on short spokes
  * between the rays. Picking a ray shows that group; picking a number tile
  * fades everything but that layer. Each dot's hover line is the reason the
  * agent exists, and nothing else.
@@ -49,16 +49,62 @@ interface Ray {
     label?: { x: number; y: number; anchor: 'start' | 'middle' | 'end' };
 }
 
+/*
+ * Each group gets a slice of the circle in proportion to its size, so a group
+ * of six and a group of two both fit without their dots touching a neighbour's.
+ * SLOT is the angle between two sub-agents; a group takes one slot per agent
+ * plus GAP_SLOTS of air on its sides.
+ */
+const GAP_SLOTS = 1.5;
+const SLOTS = FLEET_GROUPS.reduce((n, g) => n + g.agents.length + GAP_SLOTS, 0);
+const SLOT = Math.min((2 * Math.PI) / SLOTS, 0.19);
+
+// The centre angle of each group's ray, the first one pointing straight up.
+const RAY_ANGLES = (() => {
+    const spare = (2 * Math.PI - SLOTS * SLOT) / FLEET_GROUPS.length;
+    const widths = FLEET_GROUPS.map((g) => (g.agents.length + GAP_SLOTS) * SLOT + spare);
+    let at = -Math.PI / 2 - widths[0] / 2;
+    return widths.map((w) => {
+        const centre = at + w / 2;
+        at += w;
+        return centre;
+    });
+})();
+
+// The direct reports sit evenly on a short inner ring, turned so that no dot
+// lands on a ray's spoke: the turn that keeps the nearest spoke farthest away.
+const DIRECT_ANGLES = (() => {
+    const n = FLEET_DIRECT.agents.length;
+    const even = (2 * Math.PI) / n;
+    const gap = (a: number) =>
+        Math.min(
+            ...RAY_ANGLES.map((r) => {
+                const d = Math.abs((((a - r) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI));
+                return Math.min(d, 2 * Math.PI - d);
+            })
+        );
+    let best = 0;
+    let bestGap = -1;
+    for (let k = 0; k < 120; k++) {
+        const turn = (k / 120) * even;
+        const worst = Math.min(...Array.from({ length: n }, (_, i) => gap(turn + i * even)));
+        if (worst > bestGap + 1e-9) {
+            bestGap = worst;
+            best = turn;
+        }
+    }
+    return Array.from({ length: n }, (_, i) => -Math.PI / 2 + best + i * even);
+})();
+
 const RAYS: Ray[] = (() => {
-    const step = (2 * Math.PI) / FLEET_GROUPS.length;
     const rays: Ray[] = FLEET_GROUPS.map((group, i) => {
-        const a = -Math.PI / 2 + i * step;
+        const a = RAY_ANGLES[i];
         const [x0, y0] = polar(R.core, a);
         const [lx, ly] = polar(R.lead, a);
         const n = group.agents.length;
         const lines: Ray['lines'] = [{ x1: x0, y1: y0, x2: lx, y2: ly, cls: 'ln sp' }];
         const dots: Dot[] = group.agents.map((line, k) => {
-            const b = a + (k - (n - 1) / 2) * 0.19;
+            const b = a + (k - (n - 1) / 2) * SLOT;
             const [x, y] = polar(R.sub, b);
             lines.push({ x1: lx, y1: ly, x2: x, y2: y, cls: 'ln br' });
             return { cls: 'sub', x, y, r: 8, line };
@@ -73,7 +119,7 @@ const RAYS: Ray[] = (() => {
     });
     const direct: Ray = { index: DIRECT_RAY, name: FLEET_DIRECT.name, lines: [], dots: [] };
     FLEET_DIRECT.agents.forEach((line, i) => {
-        const a = -Math.PI / 2 + Math.PI / 7 + i * step;
+        const a = DIRECT_ANGLES[i];
         const [x0, y0] = polar(R.core, a);
         const [x, y] = polar(R.direct, a);
         direct.lines.push({ x1: x0, y1: y0, x2: x, y2: y, cls: 'ln' });
@@ -83,7 +129,7 @@ const RAYS: Ray[] = (() => {
 })();
 
 const groupOf = (index: number) => (index === DIRECT_RAY ? FLEET_DIRECT : FLEET_GROUPS[index]);
-// The order the phone's group card steps through: the seven groups, then the
+// The order the phone's group card steps through: every group, then the
 // agents around the centre.
 const ORDER = [...FLEET_GROUPS.keys(), DIRECT_RAY];
 
@@ -190,7 +236,7 @@ const FleetSun: React.FC = () => {
                     {RAYS.map((r) => (
                         <g
                             key={r.index}
-                            className={`ray${ray === r.index ? ' on' : ''}`}
+                            className={`ray${r.index === DIRECT_RAY ? ' direct' : ''}${ray === r.index ? ' on' : ''}`}
                             data-i={r.index}
                             tabIndex={0}
                             role="button"

@@ -13,7 +13,8 @@
  *   - PersonaKit: "creator and lead developer", open source, linked to
  *     personakit.me and personakit.me/docs
  *   - the Trinity Legal client is never named; review-engine's code is private
- *   - the agent fleet is "more than 40 agents", nothing more specific
+ *   - the agent fleet is "more than 45 agents" (FLEET_CLAIM in
+ *     src/content/fleet.ts), nothing more specific
  *   - no email address here: see the comment in index.html
  */
 
@@ -30,15 +31,15 @@ export const PERSON = {
     taglineHe: 'סוכני AI ומערכות לעסקים',
     description:
         'I build AI agents and systems for organizations, small businesses and public ' +
-        'authorities, and I start by helping you understand the problem. I run more than ' +
-        '40 agents of my own every day. I also build custom CRM systems that are ready ' +
+        'authorities, and I start by helping you understand the problem. ' +
+        'I run more than 45 agents of my own every day. I also build custom CRM systems that are ready ' +
         'for AI, and tailored systems for small professional offices. Creator and lead ' +
         'developer of PersonaKit, open-source memory for AI assistants. Open to freelance ' +
         'projects, a full-time role or a contract.',
     // The same, in Hebrew, for the Hebrew home page's crawler copy.
     descriptionHe:
         'אני בונה סוכני AI ומערכות לארגונים, לעסקים קטנים ולרשויות, ומתחיל בלהבין איתכם את ' +
-        'הבעיה. אני מריץ כל יום יותר מ-40 סוכנים משלי. אני בונה גם מערכות CRM בהתאמה ' +
+        'הבעיה. אני מריץ כל יום מעל 45 סוכנים משלי. אני בונה גם מערכות CRM בהתאמה ' +
         'אישית שמוכנות ל-AI, ומערכות מותאמות למשרדים מקצועיים קטנים. יוצר ומפתח ראשי של ' +
         'PersonaKit, זיכרון בקוד פתוח לעוזרי AI. פתוח לפרויקטים כפרילנסר, למשרה מלאה או לחוזה.',
     knowsAbout: [

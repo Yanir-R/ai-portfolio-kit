@@ -1,6 +1,11 @@
 import { LINKS } from '@/constants/links';
+import { FLEET_CLAIM, FLEET_DIRECT, FLEET_GROUPS } from '@/content/fleet';
 import { Localized } from '@/i18n/lang';
 import type { ProjectPage } from '@/types/projectPage';
+
+// The fleet page's group list, counted from the drawing's own data.
+const fleetFamily = (lang: 'he' | 'en') =>
+    FLEET_GROUPS.map((g) => ({ name: g.name[lang], count: g.agents.length }));
 
 /*
  * The drawn pages of the main projects, in both languages. Every fact here
@@ -3083,13 +3088,16 @@ const agentFleet: Localized<ProjectPage> = {
     he: {
         lede: (
             <>
-                יותר מ־40 סוכני AI שעובדים בשבילי ב־Grok Bot. <b>אני מדבר עם סוכן אחד</b>, הוא מעביר
-                את העבודה לקבוצה הנכונה, ואני מקבל בחזרה סיכום אחד. כל דבר שיוצא החוצה מחכה לאישור
-                שלי. זה הניסיון המעשי שעומד מאחורי הסוכנים שאני בונה ללקוחות.
+                מעל {FLEET_CLAIM} סוכני AI שעובדים בשבילי ב־Grok Bot. <b>אני מדבר עם סוכן אחד</b>,
+                הוא מעביר את העבודה לקבוצה הנכונה, ואני מקבל בחזרה סיכום אחד. כל דבר שיוצא החוצה
+                מחכה לאישור שלי. זה הניסיון המעשי שעומד מאחורי הסוכנים שאני בונה ללקוחות.
             </>
         ),
         facts: [
-            { value: '40+', label: 'סוכנים פעילים: שבע קבוצות, ועוד שבעה שמדווחים ישירות למרכז' },
+            {
+                value: `${FLEET_CLAIM}+`,
+                label: `סוכנים פעילים: ${FLEET_GROUPS.length} קבוצות, ועוד ${FLEET_DIRECT.agents.length} שמדווחים ישירות למרכז`,
+            },
             { value: '1', label: 'כתובת: אני מבקש פעם אחת, ומקבל הודעה אחת במקום עשרות' },
             { value: '0', label: 'פעולות החוצה בלי אישור שלי: לא פוסט, לא פנייה ולא שינוי בענן' },
         ],
@@ -3148,20 +3156,12 @@ const agentFleet: Localized<ProjectPage> = {
                     ],
                 },
                 {
-                    label: 'שבע קבוצות',
+                    label: `${FLEET_GROUPS.length} קבוצות`,
                     nodes: [
                         {
                             title: 'ראש קבוצה, ותחתיו סוכנים שכל אחד עושה דבר אחד',
                             text: '',
-                            family: [
-                                { name: 'ענן ותשתית', count: 3 },
-                                { name: 'אמינות המערך', count: 3 },
-                                { name: 'עסק עצמאי', count: 5 },
-                                { name: 'לינקדאין', count: 3 },
-                                { name: 'X', count: 3 },
-                                { name: 'Trinity Legal: הצעד הבא', count: 4 },
-                                { name: 'סטודיו וידאו', count: 6 },
-                            ],
+                            family: fleetFamily('he'),
                         },
                     ],
                 },
@@ -3184,7 +3184,7 @@ const agentFleet: Localized<ProjectPage> = {
                 label: 'ישירות למרכז',
                 nodes: [
                     {
-                        title: 'שבעה סוכנים בלי קבוצה',
+                        title: `${FLEET_DIRECT.agents.length} סוכנים בלי קבוצה`,
                         text: 'טיוטות תוכן, משימות, ניירת של העסק, והזיכרון של המערך. דברים שהמרכז צריך עליהם יד ישירה',
                     },
                     {
@@ -3296,7 +3296,7 @@ const agentFleet: Localized<ProjectPage> = {
             intro: 'המערך עצמו פרטי. מה שלמדתי ממנו נכנס לכל סוכן שאני בונה.',
             card: {
                 title: 'רוצים צוות סוכנים בעסק?',
-                text: 'לא כל עסק צריך 40 סוכנים. אבל אותם עקרונות עובדים גם בשלושה:',
+                text: `לא כל עסק צריך ${FLEET_CLAIM} סוכנים. אבל אותם עקרונות עובדים גם בשלושה:`,
                 bullets: [
                     'כתובת אחת לבקשות, וסיכום אחד בחזרה',
                     'כל סוכן עושה דבר אחד, וקל לבדוק אותו',
@@ -3325,16 +3325,16 @@ const agentFleet: Localized<ProjectPage> = {
     en: {
         lede: (
             <>
-                More than 40 AI agents working for me on Grok Bot. <b>I talk to one agent</b>, it
-                hands the work to the right group, and I get one summary back. Anything that goes
-                out to the world waits for my approval. This is the hands-on experience behind the
-                agents I build for clients.
+                More than {FLEET_CLAIM} AI agents working for me on Grok Bot.{' '}
+                <b>I talk to one agent</b>, it hands the work to the right group, and I get one
+                summary back. Anything that goes out to the world waits for my approval. This is the
+                hands-on experience behind the agents I build for clients.
             </>
         ),
         facts: [
             {
-                value: '40+',
-                label: 'active agents: seven groups, plus seven that report straight to the centre',
+                value: `${FLEET_CLAIM}+`,
+                label: `active agents: ${FLEET_GROUPS.length} groups, plus ${FLEET_DIRECT.agents.length} that report straight to the centre`,
             },
             { value: '1', label: 'address: I ask once, and get one message instead of dozens' },
             {
@@ -3397,20 +3397,12 @@ const agentFleet: Localized<ProjectPage> = {
                     ],
                 },
                 {
-                    label: 'Seven groups',
+                    label: `${FLEET_GROUPS.length} groups`,
                     nodes: [
                         {
                             title: 'A group lead, with agents under it that each do one thing',
                             text: '',
-                            family: [
-                                { name: 'Cloud and infrastructure', count: 3 },
-                                { name: 'Fleet reliability', count: 3 },
-                                { name: 'Freelance business', count: 5 },
-                                { name: 'LinkedIn', count: 3 },
-                                { name: 'X', count: 3 },
-                                { name: 'Trinity Legal: the next step', count: 4 },
-                                { name: 'Video studio', count: 6 },
-                            ],
+                            family: fleetFamily('en'),
                         },
                     ],
                 },
@@ -3433,7 +3425,7 @@ const agentFleet: Localized<ProjectPage> = {
                 label: 'Straight to the centre',
                 nodes: [
                     {
-                        title: 'Seven agents with no group',
+                        title: `${FLEET_DIRECT.agents.length} agents with no group`,
                         text: 'Content drafts, tasks, the business’s paperwork, and the fleet’s memory. Things the centre needs a direct hand on',
                     },
                     {
@@ -3557,7 +3549,7 @@ const agentFleet: Localized<ProjectPage> = {
             intro: 'The fleet itself is private. What I learned from it goes into every agent I build.',
             card: {
                 title: 'Want a team of agents in your business?',
-                text: 'Not every business needs 40 agents. But the same principles work with three:',
+                text: `Not every business needs ${FLEET_CLAIM} agents. But the same principles work with three:`,
                 bullets: [
                     'One address for requests, and one summary back',
                     'Each agent does one thing, and is easy to check',

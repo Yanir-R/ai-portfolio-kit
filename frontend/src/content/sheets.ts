@@ -1,5 +1,6 @@
 import { Localized } from '@/i18n/lang';
 import { LINKS } from '@/constants/links';
+import { FLEET_CLAIM } from '@/content/fleet';
 
 /*
  * The drawings the chat opens beside an answer. Each one is made for a kind
@@ -315,7 +316,7 @@ export const SHEETS: Localized<SheetCopy> = {
                 },
                 {
                     title: 'מערך הסוכנים',
-                    text: 'יותר מ־40 סוכנים עם ראש אחד, וכל אחד עם ההרשאות שהתפקיד שלו צריך.',
+                    text: `מעל ${FLEET_CLAIM} סוכנים עם ראש אחד, וכל אחד עם ההרשאות שהתפקיד שלו צריך.`,
                     slug: 'agent-fleet',
                     facts: [1, 2],
                 },
@@ -545,7 +546,7 @@ export const SHEETS: Localized<SheetCopy> = {
                 },
                 {
                     title: 'The agent fleet',
-                    text: 'More than 40 agents with one head, each with the permissions its role needs.',
+                    text: `More than ${FLEET_CLAIM} agents with one head, each with the permissions its role needs.`,
                     slug: 'agent-fleet',
                     facts: [1, 2],
                 },
