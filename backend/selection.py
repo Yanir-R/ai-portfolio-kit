@@ -671,21 +671,47 @@ def _pinned_to(selection: Selection, knowledge: Knowledge, pinned: str) -> Selec
     )
 
 
-def _with_projects(selection: Selection, knowledge: Knowledge, slugs: Tuple[str, ...]) -> Selection:
+# What may join the projects `_with_projects` always sends: whatever the
+# search chose, only its writing, or only the piece the visitor is reading.
+FILL_ANY = "any"
+FILL_WRITING = "writing"
+FILL_READING = "reading"
+
+
+def _with_projects(
+    selection: Selection,
+    knowledge: Knowledge,
+    slugs: Tuple[str, ...],
+    fill: str = FILL_ANY,
+) -> Selection:
     """`selection` with the projects in `slugs` always sent in full.
 
     They take the first places; whatever the search chose fills what is left
     of MAX_DOCUMENTS, so the writing a question reaches still has room when
-    the topic needs fewer than the limit. Slugs not in the corpus are skipped.
+    the topic needs fewer than the limit. `fill` narrows what may join them
+    (FILL_WRITING, FILL_READING). Slugs not in the corpus are skipped.
     """
     wanted = tuple(
         s for slug in slugs for s in knowledge.sections if s.source == "project" and s.slug == slug
     )
     if not wanted:
         return selection
-    others = [
-        s for s in selection.knowledge.sections if not s.is_profile and s not in wanted
-    ][: max(MAX_DOCUMENTS - len(wanted), 0)]
+    # The piece the visitor is reading keeps its place ahead of whatever else
+    # the search chose: it is what "this" means on its page.
+    reading = selection.writing if selection.writing_intent == WRITING_CONTEXT else ()
+    others = sorted(
+        (
+            s for s in selection.knowledge.sections
+            if not s.is_profile
+            and s not in wanted
+            and (
+                fill == FILL_ANY
+                or (fill == FILL_WRITING and s.source != "project")
+                or s.slug in reading
+            )
+        ),
+        key=lambda s: s.slug not in reading,
+    )[: max(MAX_DOCUMENTS - len(wanted), 0)]
     kept = set(others) | set(wanted)
     chosen = tuple(s for s in knowledge.sections if s.is_profile or s in kept)
     # A related piece of writing that no longer fits is not shown as a card
@@ -704,6 +730,99 @@ def _with_projects(selection: Selection, knowledge: Knowledge, slugs: Tuple[str,
     )
 
 
+# A project's name, written out in a question, is the strongest signal a
+# question can carry, and word weights alone lose it. "Trinity" is in three
+# project names and "agent" in nearly every document, so "tell me about
+# Trinity Agent: what was hard?" once went to the three documents that use the
+# word "hard" and not to Trinity Agent's own write-up. A name found here is
+# sent in full whatever the word scores say.
+#
+# Latin names match as whole words. Hebrew names match anywhere, because
+# Hebrew attaches "and", "the", "in" and "of" to the front of the next word.
+_LATIN_NAME_RE = re.compile(r"[a-z0-9]")
+
+
+def _project_names(section: Section) -> Tuple[str, ...]:
+    """The names a visitor would type for a project: its title, the title
+    before any " - " subtitle, and its slug as words."""
+    names = {section.title.lower(), section.title.split(" - ")[0].lower()}
+    if section.slug:
+        names.add(section.slug.replace("-", " ").lower())
+    return tuple(name.strip() for name in names if len(name.strip()) >= MIN_TERM_LENGTH)
+
+
+def _names_in(text: str, name: str) -> bool:
+    if not _LATIN_NAME_RE.match(name):
+        return name in text
+    return re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", text) is not None
+
+
+def named_projects(text: str, knowledge: Knowledge) -> Tuple[str, ...]:
+    """Slugs of the projects `text` names, in corpus order."""
+    lowered = text.lower()
+    return tuple(
+        section.slug
+        for section in knowledge.sections
+        if section.source == "project"
+        and section.slug
+        and any(_names_in(lowered, name) for name in _project_names(section))
+    )
+
+
+def _named_in_conversation(
+    question: str, knowledge: Knowledge, asked_before: Iterable[str]
+) -> Tuple[Tuple[str, ...], bool]:
+    """The projects this question is about by name.
+
+    Named in the question itself, or else in the visitor's latest earlier
+    question that named one: "how much would that cost?" after "tell me about
+    Trinity Agent" is still about Trinity Agent, and its own words ("cost")
+    point at whichever documents happen to mention money. Only the visitor's
+    own turns are read, never the agent's replies, which name many projects in
+    passing.
+
+    The flag says whether the question itself named them. When it did, the
+    visitor has said which project they are asking about, and other projects
+    that only share a word with the question ("hard", "build") are left out
+    rather than sent beside it. Writing the search chose still goes: "the
+    first announcement of PersonaKit" is a post.
+    """
+    named = named_projects(question, knowledge)
+    if named:
+        return named, True
+    for earlier in reversed(list(asked_before)[-FRAMING_TURNS:]):
+        named = named_projects(earlier, knowledge)
+        if named:
+            return named, False
+    return (), False
+
+
+# Words that make a question about price. How Yanir prices work is in his
+# profile, which every request carries, so a price question needs no other
+# document for these words; matched on them, it reaches whichever write-ups
+# happen to mention money ("costs went up") and sends them for nothing.
+_PRICE_TERMS = frozenset(
+    _stem(word)
+    for word in (
+        "price", "pricing", "cost", "costs", "charge", "rate", "quote", "budget", "fee",
+        "much", "expensive", "cheap",
+        "מחיר", "מחירון", "עולה", "יעלה", "עלות", "תעריף", "תקציב", "הצעת", "יקר",
+    )
+) | frozenset(
+    # What a price question is about when it names nothing: "this", built.
+    _stem(word)
+    for word in (
+        "build", "building", "make", "something", "similar",
+        "לבנות", "בנייה", "משהו", "כזה", "כזאת", "דומה",
+    )
+)
+
+
+def _about_price_only(question: str) -> bool:
+    asked = _terms(question)
+    return bool(asked) and asked <= _PRICE_TERMS
+
+
 def select(
     question: str,
     knowledge: Knowledge,
@@ -711,14 +830,34 @@ def select(
     pinned: Optional[str] = None,
     shown: Iterable[str] = (),
     topic: Optional[str] = None,
+    asked_before: Iterable[str] = (),
 ) -> Selection:
-    """`_select`, then the piece the visitor is reading and the projects of the
-    starter question's topic, when there are any."""
+    """`_select`, then the piece the visitor is reading, the projects of the
+    starter question's topic, and the projects the conversation names."""
     selection = _select(question, knowledge, history, tuple(shown or ()))
     if pinned and not knowledge.is_empty:
         selection = _pinned_to(selection, knowledge, pinned)
     if topic and not knowledge.is_empty:
         selection = _with_projects(selection, knowledge, TOPIC_PROJECTS.get(topic, ()))
+    # A question about the writing as such keeps the pieces it chose: their
+    # cards are drawn from the selection, and a project taking their place
+    # would leave a card for a piece the model was never given.
+    elif (
+        not knowledge.is_empty
+        and selection.outcome != CONVERSATIONAL
+        and selection.writing_intent in ("", WRITING_RELATED, WRITING_CONTEXT)
+    ):
+        named, in_question = _named_in_conversation(question, knowledge, asked_before)
+        price_only = _about_price_only(question)
+        if named:
+            # A price question about a project needs that project and the
+            # profile, nothing its money words happen to match. A question
+            # that names the project needs no other project. A follow-up that
+            # only inherited the name may still reach somewhere new.
+            fill = FILL_READING if price_only else FILL_WRITING if in_question else FILL_ANY
+            selection = _with_projects(selection, knowledge, named, fill=fill)
+        elif price_only and not pinned and selection.writing_intent != WRITING_CONTEXT:
+            selection = _profile_only(knowledge, selection.available, NARROWED)
     return selection
 
 

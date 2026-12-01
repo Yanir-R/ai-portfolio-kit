@@ -10,6 +10,7 @@ chain that treats only 503 as retryable never falls back at all, because a
 retired model answers 404.
 """
 
+from concurrent import futures
 from dataclasses import dataclass
 from google import genai
 from google.genai import errors as genai_errors
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 from typing import Dict, Iterable, List, Literal, NamedTuple, Optional, Tuple
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -66,6 +68,26 @@ REQUEST_TIMEOUT_MS = 45_000
 # The frontend sets no timeout of its own, so this is the only bound a visitor
 # actually experiences. It sits well under Cloud Run's 300s request ceiling.
 TOTAL_DEADLINE_SECONDS = 70
+
+# When to ask a second time instead of waiting out a slow first call.
+#
+# Production answers take three to six seconds and now and then eleven or
+# twelve, but one in a while a call on a healthy model, with no error and no
+# retry, takes over thirty (36.7s on 2026-12-01, for a 9k-token prompt that took
+# 7.5s a minute earlier). The wait is on Google's side and the same request
+# sent again usually comes back at normal speed. So when the first call has not
+# answered by this point, the same request goes out once more and whichever
+# answers first is used.
+#
+# The price is a second call only on the slow ones, roughly one request in ten
+# at this threshold, each billed as an ordinary answer. The losing call cannot
+# be withdrawn once sent; it finishes on its own thread, bounded by
+# REQUEST_TIMEOUT_MS, and its reply is dropped. Set to 0 to turn this off.
+HEDGE_AFTER_SECONDS = float(os.getenv("GEMINI_HEDGE_AFTER_SECONDS", "10"))
+
+# Threads for the calls themselves, so a request can wait on two at once. Sized
+# for Cloud Run's per-instance concurrency with both calls in flight.
+_calls = futures.ThreadPoolExecutor(max_workers=16, thread_name_prefix="gemini")
 
 # How long a model is left alone after it refuses.
 #
@@ -480,6 +502,9 @@ class Answer:
     handoff: Optional[Handoff] = None
     # Titles the model says the answer drew on (see ModelReply.used).
     used: Tuple[str, ...] = ()
+    # True when the first call was slow and a second one was sent beside it
+    # (see HEDGE_AFTER_SECONDS).
+    hedged: bool = False
     # True when a model was called but the text is the site's own copy
     # (an empty or truncated reply), so it is not replayed as something the
     # model said.
@@ -560,30 +585,10 @@ def get_gemini_response(
         skipped_all = False
         call_started = time.monotonic()
         try:
-            try:
-                response = client.models.generate_content(
-                    model=model_id,
-                    contents=contents,
-                    config=config,
-                )
-            except genai_errors.APIError as e:
-                if e.code != 400:
-                    raise
-                # Possibly this model does not take the thinking level. Asking
-                # once more without it costs one round-trip; reporting the site
-                # as misconfigured over an optional setting costs the answer.
-                # A 400 for any other reason fails again here and is handled
-                # as before.
-                logger.warning(
-                    "Model %s answered 400 with thinking_level=%s; retrying without it",
-                    model_id,
-                    THINKING_LEVEL.name,
-                )
-                response = client.models.generate_content(
-                    model=model_id,
-                    contents=contents,
-                    config=plain_config,
-                )
+            response, hedged = _hedged_call(
+                client, model_id, contents, config, plain_config,
+                deadline=started + TOTAL_DEADLINE_SECONDS,
+            )
             # Measured around the call itself rather than the whole function, so
             # it reports what the model took and not how long a cooling-down
             # model was skipped for.
@@ -626,6 +631,7 @@ def get_gemini_response(
                 declined=declined,
                 handoff=handoff,
                 used=used,
+                hedged=hedged,
                 **usage,
             )
 
@@ -667,6 +673,73 @@ def get_gemini_response(
 
     # Every candidate model failed; report the category of the last failure.
     return Answer(text=_failure_message(last_error))
+
+
+def _call_model(client, model_id: str, contents, config, plain_config):
+    """One generate call, asked once more without the thinking level on a 400."""
+    try:
+        return client.models.generate_content(
+            model=model_id,
+            contents=contents,
+            config=config,
+        )
+    except genai_errors.APIError as e:
+        if e.code != 400:
+            raise
+        # Possibly this model does not take the thinking level. Asking
+        # once more without it costs one round-trip; reporting the site
+        # as misconfigured over an optional setting costs the answer.
+        # A 400 for any other reason fails again here and is handled
+        # as before.
+        logger.warning(
+            "Model %s answered 400 with thinking_level=%s; retrying without it",
+            model_id,
+            THINKING_LEVEL.name,
+        )
+        return client.models.generate_content(
+            model=model_id,
+            contents=contents,
+            config=plain_config,
+        )
+
+
+def _hedged_call(client, model_id: str, contents, config, plain_config, deadline: float):
+    """The model's response, and whether a second call was sent for it.
+
+    The first call that succeeds wins. A failure of one call is only raised
+    when the other has failed too, or was never sent, so a second call that
+    errors cannot cost an answer the first was about to give.
+    """
+    first = _calls.submit(_call_model, client, model_id, contents, config, plain_config)
+    if HEDGE_AFTER_SECONDS <= 0:
+        return first.result(), False
+    try:
+        return first.result(timeout=HEDGE_AFTER_SECONDS), False
+    except futures.TimeoutError:
+        pass
+    # Not worth a second call when the visitor's deadline is nearly spent.
+    if deadline - time.monotonic() < HEDGE_AFTER_SECONDS:
+        return first.result(), False
+    logger.warning(
+        "Model %s has not answered after %.0fs; sending the request again",
+        model_id,
+        HEDGE_AFTER_SECONDS,
+    )
+    second = _calls.submit(_call_model, client, model_id, contents, config, plain_config)
+    pending = {first, second}
+    error: Optional[BaseException] = None
+    while pending:
+        done, pending = futures.wait(pending, return_when=futures.FIRST_COMPLETED)
+        for call in done:
+            if call.exception() is None:
+                logger.info(
+                    "Model %s answered on the %s call",
+                    model_id,
+                    "first" if call is first else "second",
+                )
+                return call.result(), True
+            error = error or call.exception()
+    raise error
 
 
 def _read_usage(model_id: str, response) -> Dict[str, Optional[object]]:

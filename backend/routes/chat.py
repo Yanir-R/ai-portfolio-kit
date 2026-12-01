@@ -246,6 +246,7 @@ async def chat_with_files(chat_request: ChatRequest, request: Request):
             pinned=chat_request.context.ref if chat_request.context else None,
             shown=chat_request.shown,
             topic=chat_request.topic,
+            asked_before=[turn["content"] for turn in turns if turn["role"] == "user"],
         )
 
         if selection.writing_intent == "recent" and not chat_request.context:
