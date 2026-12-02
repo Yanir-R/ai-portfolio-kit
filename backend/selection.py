@@ -293,6 +293,19 @@ def _search_phrases() -> Dict[str, Tuple[str, ...]]:
         return {}
 
 
+# A project's "what was hard" notes reuse words every project shares (agents,
+# approval, nothing found), so indexing them would pull projects into questions
+# about other things. They still reach the model with the write-up; a question
+# about what was hard finds its project by the project's name.
+_HARD_SECTION_RE = re.compile(
+    r"^## (?:What was hard|מה היה קשה)\s*$.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL
+)
+
+
+def _searchable(body: str) -> str:
+    return _HARD_SECTION_RE.sub("", body)
+
+
 def _build_index(knowledge: Knowledge) -> _Index:
     """Weighs every term by how many documents it fails to distinguish.
 
@@ -307,7 +320,7 @@ def _build_index(knowledge: Knowledge) -> _Index:
             section.label,
             frozenset(
                 _terms(
-                    f"{section.label}\n{section.body}\n"
+                    f"{section.label}\n{_searchable(section.body)}\n"
                     + "\n".join(phrases.get(f"{section.source}/{section.slug}", ()))
                 )
             ),

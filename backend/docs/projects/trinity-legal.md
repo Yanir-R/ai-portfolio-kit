@@ -39,6 +39,12 @@ People (lawyers, secretaries, the owner) work in the browser app, the Word and E
 - **No file opens before a scan**: an upload stays unavailable until the scanner has passed it, with a second scan at night as a safety net.
 - **The archive moved, and a person decided the hard cases**: the import tool mapped 56,607 files (33.8 GB), a person approved the sealed plan, and 651 files the tool could not place wait for a person rather than landing in a random matter.
 
+## What was hard
+- **Viewing every kind of file the office already keeps.** The archive holds PDFs, signed forms, ZIP files, saved emails and scans, and some previews showed Hebrew as symbols. There is a viewer for each kind, converting to PDF where needed, and a preview whose Hebrew broke is not shown at all. Scans got text recognition.
+- **Importing the existing archive without duplicates.** Loading the same archive again should not import everything again, and the import sometimes created the same client twice. A repeat load sends only what is new, a duplicate client merges into the existing one, and every file that did not come in is listed once.
+- **"Clear this field" and "the value is zero" were swapped.** A reminder set for the same day, for example, became no reminder. I fixed the order of the checks so each stays what it is, with a test that runs over every form.
+- **A document sent to a model cannot carry identifying names and numbers.** Before AI processing, names and numbers are masked per case, with a key held by the office.
+
 ## Project Type
 web-app
 

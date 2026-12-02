@@ -35,6 +35,11 @@ I write in a private WhatsApp or Telegram chat. The agent runs all the time on m
 - **Improvements only with evidence**: a pattern counts only on two different days or three times in one day, becomes a proposal with evidence, and goes in only if a person approves.
 - **No message goes out without a tap**: it drafts, sends me the draft with a button, and sends only after I tap.
 
+## What was hard
+- **Following Hermes upstream without losing my changes.** Trinity Agent is a private distribution of an open-source project, and every upstream update has to land without breaking my layer. I built a staged update process with a daily gap report, and a report that cannot measure fails openly instead of reporting that all is clean.
+- **The agent ran with the same rights as the gateway that connects it to WhatsApp and Telegram.** Hiding a secret is not enough; the ability itself has to be taken away. Every command the agent runs goes through a confinement wrapper, and if the wrapper is not available the command does not run. Tests check that nothing can run locally without passing through it.
+- **Messages from unknown senders, and a send that failed.** Someone the agent does not know gets one fixed reply, once, with no promise the system does not keep. A failed send is never recorded as sent: it is reported, retried, and I am told.
+
 ## Project Type
 web-app
 

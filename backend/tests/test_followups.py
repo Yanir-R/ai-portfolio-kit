@@ -55,6 +55,21 @@ def test_a_follow_up_without_a_name_stays_on_the_project_asked_about(language):
         assert ("project", project.slug) in _sent(chosen), project.title
 
 
+HARD = {"he": "## מה היה קשה", "en": "## What was hard"}
+
+
+@pytest.mark.parametrize("language", ["he", "en"])
+def test_what_was_hard_reaches_the_chat_with_its_project(language):
+    knowledge = context.get_knowledge(language)
+    written = [p for p in _projects(language) if HARD[language] in p.body]
+    # Every project but this site itself, whose write-up is still being lived.
+    assert len(written) == len(_projects(language)) - 1
+    for project in written:
+        chosen = selection.select(TEMPLATES[language].format(project.title), knowledge)
+        sent = [s for s in chosen.knowledge.sections if s.slug == project.slug]
+        assert sent and HARD[language] in sent[0].body, project.title
+
+
 def test_a_follow_up_that_names_another_project_moves_to_it():
     knowledge = context.get_knowledge("en")
     first = TEMPLATES["en"].format("Trinity Agent")

@@ -198,6 +198,10 @@ Paused and private: the service is not running and the repository is closed. It 
 All video processing is fully asynchronous, orchestrated through Google Cloud Tasks and GCP Batch
 so that a long job never blocks a request and a failed worker never loses one.
 
+## What was hard
+- **The cost, not the detection.** A multimodal model can find good moments. The hard part was processing video at a cost that justifies the service: cheap Spot machines that can be taken away, batch jobs, and compute and storage in the same region to save on traffic.
+- **Not losing work silently when a machine disappears.** On Spot machines work can stop halfway. All video processing is asynchronous, through a queue and batch jobs, so a long job never blocks a request and a worker that dies does not lose it.
+
 ## Project Type
 web-app
 

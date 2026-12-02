@@ -30,6 +30,12 @@ The four states: **unconfirmed** (the default, served with a label), **approved*
 ## How it is built
 Ingest reads Claude Code and Codex session files and keeps only what you wrote. Extraction asks your own model, with its tools off, to propose short memories with a quote; a memory with no quote is not stored. Everything lands in one SQLite file on your machine, where you review it. An MCP server with two narrow tools, read and propose, serves only relevant memories to your assistants (Claude Code, Codex, Trinity Agent and others), and masks email addresses in quotes.
 
+## What was hard
+- **The assistant must not write memory on its own.** If a background agent writes memory without approval, the person loses control over what the assistant knows about them. That was an explicit decision: assistants can read and suggest, and only the person approves, limits, hides or forgets.
+- **Duplicate memories.** The same thing was learned twice, from one conversation or from several, and flooded the list a person has to review. I added a reversible fold for near-identical memories, first within a conversation and then across conversations, without taking the safety rules out of the core.
+- **The same vocabulary was defined in two places and drifted.** Half of the review labels were rejected and loading stopped. Instead of a registry someone has to remember to update, which is exactly the failure to prevent, I added a check on the code itself that catches a mismatch.
+- **A memory does not stop being true because time passed.** I rejected automatic decay by age. A claim ages only if it was asked about again and not confirmed, and old unconfirmed memories have a reversible archive.
+
 ## Project Type
 web-app
 
