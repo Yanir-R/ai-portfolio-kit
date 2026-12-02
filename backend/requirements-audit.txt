@@ -1,0 +1,3 @@
+# The audit tool the verify job runs (.github/workflows/backend-deploy.yml).
+# CI installs it only from requirements-audit.lock.txt, never from here.
+pip-audit==2.10.1

@@ -3,9 +3,11 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # Dependencies first, so the layer is reused when only application code changes.
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+# Installed only from the hash-pinned lock (README "Dependencies"). The image's
+# own pip is used as is: an unpinned `pip install --upgrade pip` would fetch
+# whatever pip release is newest at build time.
+COPY requirements.lock.txt .
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock.txt
 
 # Everything else, docs/ included - the corpus the chat is grounded in ships
 # with the image rather than being fetched at runtime.
