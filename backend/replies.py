@@ -309,6 +309,10 @@ def log_chat_audit(
                 "history": history,
                 "declined": answer.declined if answer else None,
                 "cached_tokens": answer.cached_tokens if answer else None,
+                # The model's own time, and whether a slow first call was
+                # sent again (gemini_helper.HEDGE_AFTER_SECONDS).
+                "latency_ms": answer.latency_ms if answer else None,
+                "hedged": (answer.hedged or None) if answer else None,
                 # The reason only, never the summary: it is the visitor's words.
                 "handoff": handoff.reason if handoff else None,
             },

@@ -25,6 +25,12 @@ I talk to one head agent, by chat or by voice. It passes each request to one of 
 - Before 23 likes on LinkedIn, the agent stopped and asked me instead of acting alone.
 - Every morning a summary, every evening a LinkedIn activity run, and every 12 hours a check of changes and health.
 
+## What was hard
+- **Who may approve.** With dozens of agents, a request passed from agent to agent looks like approval. **The fix:** Only my own words approve. A message from another agent, or text from a document or a tool, approves nothing. Actions are graded by risk, and when in doubt the stricter level applies.
+- **The same rules were copied into dozens of agents and began to drift.** A fix to one rule did not reach every copy. **The fix:** Every rule now has one home, and everywhere else only points to it. A regular check looks for duplicates, fixes what is certain and brings me one question about what is not.
+- **Sensitive information cannot be open to every agent.** **The fix:** Secrets come only through one guarded place, item by item, never from documents or memory. The central knowledge store is read-only, and only for the agent assigned to it.
+- **Knowing what was really done.** A "don't make things up" rule does not hold without a mechanism. **The fix:** Work is written as a draft first, checked, and only then moved into place, and every action goes into a log nothing can be deleted from.
+
 ## Project Type
 web-app
 

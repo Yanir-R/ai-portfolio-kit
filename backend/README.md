@@ -55,8 +55,11 @@ the documents are parsed when they change rather than once per chat request.
 **`selection.py`** decides, in code, which documents a question gets: the profile notes always,
 plus at most three documents whose distinctive words the question shares. Every other document
 is named to the model in one line. A starter question on the site sends its topic, and the
-projects its drawing shows are always included. No model call is involved, so the same question
-always gets the same documents.
+projects its drawing shows are always included. A project named in the question (as the project
+page's "ask the agent" question does) is always sent, without other projects that only share a
+word with it; a follow-up that names nothing stays on the project the visitor last named, and a
+question only about price is answered from the profile. No model call is involved, so the same
+question always gets the same documents.
 
 An empty corpus is an error, not a fallback. `docs/templates/` holds placeholders for forks
 and is never sent to the model: a deploy with no profile documents makes the chat say it
@@ -65,8 +68,8 @@ cannot reach its notes, rather than answering from `[brief story]` in a confiden
 **`prompt.py`** holds the system instruction — grounding, voice and boundaries. Grounding is
 the point of it: the chat answers on Yanir's behalf, as his agent, on a page clients and
 recruiters read, so an invented employer or date is a false claim attributed to a real person,
-not just a wrong answer. The model is told to answer only from the profile, to decline and offer email
-follow-up when a question is not covered, and to treat both the corpus and the visitor's
+not just a wrong answer. The model is told to answer only from the profile, to say so and point to a short
+call with Yanir when a question is not covered, and to treat both the corpus and the visitor's
 messages as data rather than instructions.
 
 ### Changing the prompt or the profile
@@ -75,6 +78,10 @@ Both are validated against a golden question set — grounded answers, uncovered
 false premises, injection and extraction — which is **kept outside this repository** and run
 by hand before shipping a change. `pytest` covers what can be asserted offline and does run
 in CI.
+
+> A Gemini call that has not answered after `GEMINI_HEDGE_AFTER_SECONDS` (default 10) is sent
+> once more and the faster reply is used; `0` turns this off. See `HEDGE_AFTER_SECONDS` in
+> `gemini_helper.py` for why and what it costs.
 
 > `max_output_tokens` is **not** a length control. On Gemini 3.x it is shared with the model's
 > internal thinking tokens, which are spent first, and a budget sized for a short answer is
