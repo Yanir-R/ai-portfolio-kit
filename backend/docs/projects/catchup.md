@@ -26,10 +26,10 @@ A mod for Claude Code that summarizes the agent messages you have not read, in p
 The agent messages you have not read (and messages from other sessions) are scrubbed of secrets and email addresses, split into parts if the thread is long, and given to the model, which answers in a fixed JSON shape. Code checks every item and draws the summary pane on the side, always in the same order with the same labels, without adding a turn to the chat.
 
 ## What was hard
-- **The model chose its own layout, overstated the result and invented a path.** Now the model returns structured data and the code sets the layout. The code adds facts it reads itself, checks quoted names against the source, marks "finished" without proof as "not checked", and retries a bad answer.
-- **Merging summaries broke their meaning.** A real summary showed a raw heading, cut-off decisions and failures marked as failed after they were fixed. The merge now reconciles versions so the later one wins, decisions are not cut, and a failure can be marked "fixed".
-- **Questions already answered stayed open.** An open decision that was already closed drops off the list, and a "handled" button covers items the person already dealt with.
-- **Proving the plugin keeps nothing.** As long as anything was saved in session state, that could not be proven. Since 0.2.0 the summary lives only in memory and resets on clear, resume, reload and exit. Before every release a check looks for personal paths, addresses and strings that look like secrets.
+- **The model chose its own layout, overstated the result and invented a path.** **The fix:** The model returns structured data and the code sets the layout. The code adds facts it reads itself, checks quoted names against the source, marks "finished" without proof as "not checked", and retries a bad answer.
+- **Merging summaries broke their meaning.** A real summary showed a raw heading, cut-off decisions and failures marked as failed after they were fixed. **The fix:** The merge now reconciles versions so the later one wins, decisions are not cut, and a failure can be marked "fixed".
+- **Questions already answered stayed open.** **The fix:** An open decision that was already closed drops off the list, and a "handled" button covers items the person already dealt with.
+- **Proving the plugin keeps nothing.** As long as anything was saved in session state, that could not be proven. **The fix:** Since 0.2.0 the summary lives only in memory and resets on clear, resume, reload and exit. Before every release a check looks for personal paths, addresses and strings that look like secrets.
 
 ## Project Type
 web-app
