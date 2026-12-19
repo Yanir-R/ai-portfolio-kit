@@ -62,7 +62,11 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     // The page's chat and other calls to the backend are not needed here.
     await page.route(/api\.|\/api\//, (route) => route.abort());
-    await page.goto(new URL('/en#cv', base).href, { waitUntil: 'networkidle' });
+    // Wait for the page itself, then give outside requests (such as the photo
+    // host) a short while to settle. A third-party request that hangs must not
+    // stall the build, so a quiet network is hoped for, not required.
+    await page.goto(new URL('/en#cv', base).href, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
     await page.waitForSelector('.cvm .cvs');
     mkdirSync(outDir, { recursive: true });
 
