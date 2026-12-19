@@ -47,11 +47,7 @@ const SiteFooter: React.FC = () => {
             <span>
                 {copy.name} · {SITE_HOST} · <Link to={to('/projects')}>{copy.projects}</Link> ·{' '}
                 <Link to={to('/blog')}>{copy.blog}</Link> ·{' '}
-                <Link to={to('/about')}>{copy.about}</Link> ·{' '}
-                {/* A static page outside the app (public/privacy.html), so a
-                    plain link. Google's OAuth consent screen asks that the
-                    homepage link to it. */}
-                <a href="/privacy">{copy.privacy}</a>
+                <Link to={to('/about')}>{copy.about}</Link>
             </span>
         </footer>
     );
