@@ -113,21 +113,9 @@ export const HIRE: Localized<{ title: string; text: string; cv: string; linkedin
     },
 };
 
-export const FOOTER: Localized<{
-    name: string;
-    projects: string;
-    blog: string;
-    about: string;
-    privacy: string;
-}> = {
-    he: { name: 'יניר רוט', projects: 'פרויקטים', blog: 'בלוג', about: 'אודות', privacy: 'פרטיות' },
-    en: {
-        name: 'Yanir Rot',
-        projects: 'Projects',
-        blog: 'Blog',
-        about: 'About',
-        privacy: 'Privacy',
-    },
+export const FOOTER: Localized<{ name: string; projects: string; blog: string; about: string }> = {
+    he: { name: 'יניר רוט', projects: 'פרויקטים', blog: 'בלוג', about: 'אודות' },
+    en: { name: 'Yanir Rot', projects: 'Projects', blog: 'Blog', about: 'About' },
 };
 
 export interface CvCopy {
