@@ -70,7 +70,7 @@ Run the backend first, then the frontend. The edge Worker is not needed locally.
 cd backend
 python3.12 -m venv venv
 source venv/bin/activate          # Windows: .\venv\Scripts\activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements-dev.lock.txt   # see backend/README.md, "Dependencies"
 uvicorn main:app --reload --port 8000
 ```
 

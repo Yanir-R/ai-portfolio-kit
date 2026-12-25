@@ -6,10 +6,14 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/backend-deploy.yml"
+      - "scripts/*audit_gate.py"
+      - "security-exceptions.json"
   pull_request:
     branches: [main]
     paths:
       - "backend/**"
+      - "scripts/*audit_gate.py"
+      - "security-exceptions.json"
       # The chat contract the backend tests read from the frontend
       # (tests/test_contract.py): a change there is checked against the server.
       - "frontend/src/services/chatService.ts"
@@ -44,9 +48,10 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ${{ env.BACKEND_DIR }}
-        # requirements-dev.txt includes requirements.txt, so this installs the
-        # runtime dependencies plus pytest.
-        run: pip install -r requirements-dev.txt
+        # The hash-pinned lock of requirements-dev.txt (which includes
+        # requirements.txt): the runtime dependencies plus pytest, every package
+        # pinned to a version and its hashes (backend/README.md "Dependencies").
+        run: pip install --require-hashes -r requirements-dev.lock.txt
 
       - name: Compile sources
         working-directory: ${{ env.BACKEND_DIR }}
@@ -69,9 +74,24 @@ jobs:
 
       - name: Audit dependencies
         working-directory: ${{ env.BACKEND_DIR }}
+        # pip-audit and its own dependencies come from a hash-pinned lock too, in
+        # a venv of their own so they cannot change what the tests ran against.
+        # pip-audit exits non-zero whenever it finds anything, so the gate
+        # (scripts/audit_gate.py) decides: every finding fails unless
+        # security-exceptions.json holds an unexpired exception for it, and a
+        # missing or unreadable report fails too.
         run: |
-          pip install pip-audit==2.10.1
-          pip-audit -r requirements.txt
+          python -m venv "$RUNNER_TEMP/audit-venv"
+          "$RUNNER_TEMP/audit-venv/bin/pip" install --require-hashes -r requirements-audit.lock.txt
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" --require-hashes --disable-pip \
+            -r requirements.lock.txt -f json -o "$RUNNER_TEMP/pip-audit.json" || true
+          python3 ../scripts/audit_gate.py --format pip-audit \
+            --exceptions ../security-exceptions.json "$RUNNER_TEMP/pip-audit.json"
+
+      # The gate above decides whether a known vulnerability fails the build;
+      # these tests prove it fails on an unlisted or expired-exception finding.
+      - name: Test the audit gate
+        run: python3 -m unittest discover -s scripts -p 'test_audit_gate.py' -v
 
   # Deploys only on push to main. The deploy targets fixed Cloud Run service
   # names, so running it for a pull request, or from the stale prod branch
@@ -121,8 +141,8 @@ jobs:
 
           WORKDIR /app
 
-          COPY requirements.txt .
-          RUN pip install --no-cache-dir -r requirements.txt
+          COPY requirements.lock.txt .
+          RUN pip install --no-cache-dir --require-hashes -r requirements.lock.txt
 
           COPY . .
 
@@ -151,6 +171,9 @@ jobs:
           evals/
           pytest.ini
           requirements-dev.txt
+          requirements-dev.lock.txt
+          requirements-audit.txt
+          requirements-audit.lock.txt
           EOL
 
           # Verify files

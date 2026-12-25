@@ -34,7 +34,7 @@ backend/
 ├── site_mail.py       # contact mail and the visitor's auto-reply
 ├── booking.py         # the cal.com booking call
 ├── tests/             # offline regressions, run in CI
-├── requirements.txt
+├── requirements.txt   # edited by hand; installed only from requirements.lock.txt
 └── Dockerfile
 ```
 
@@ -92,9 +92,26 @@ Python 3.9 is EOL and cannot install the current requirements — every dependen
 ```bash
 python3.12 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements-dev.lock.txt   # the service plus pytest
 uvicorn main:app --reload --port 8000
 ```
+
+### Dependencies
+
+You edit `requirements.txt` (what the service needs), `requirements-dev.txt` (that plus the test
+tools) and `requirements-audit.txt` (the `pip-audit` CI runs). Nothing installs them directly: CI,
+the deploy image and local setup install their hash-pinned locks, `requirements*.lock.txt`, with
+`pip install --require-hashes`, so every package, transitive ones included, is pinned to a version
+and its sha256 hashes and a new PyPI release cannot reach a build until a commit lets it.
+
+To add or upgrade a dependency:
+
+1. Edit the `.txt` file. Never edit a lock by hand.
+2. Regenerate the locks with the command in each lock's header (`requirements.txt` feeds both
+   `requirements.lock.txt` and `requirements-dev.lock.txt`), with `--exclude-newer` set to 14 days
+   before today, so no release younger than two weeks gets in.
+3. Run `pip-audit --require-hashes --disable-pip -r requirements.lock.txt` (CI runs the same), and
+   commit the inputs and the locks together.
 
 Run a **single process**. `rate_limit.py` keeps counters in-process, so N workers multiply the global ceiling by N — see the note in `Dockerfile` before changing the run command, and mirror any change in the Dockerfile the deploy workflow generates.
 

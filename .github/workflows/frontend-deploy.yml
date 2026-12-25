@@ -9,11 +9,15 @@ on:
       # llms.txt, so a new post has to rebuild the site. See seo/prerender.mts.
       - "backend/docs/**"
       - ".github/workflows/frontend-deploy.yml"
+      - "scripts/*audit_gate.py"
+      - "security-exceptions.json"
   pull_request:
     branches: [main]
     paths:
       - "frontend/**"
       - "backend/docs/**"
+      - "scripts/*audit_gate.py"
+      - "security-exceptions.json"
 
 env:
   FRONTEND_DIR: frontend
@@ -79,9 +83,17 @@ jobs:
         # vite.config's production guard is satisfied here without credentials.
         run: npm run build
 
+      # Fails on any critical or high advisory in the whole tree, dev tools
+      # included, unless security-exceptions.json at the repository root holds
+      # an unexpired exception for it (scripts/audit_gate.py). npm audit exits
+      # non-zero whenever it finds anything, so the gate decides, and it fails
+      # when the report is missing or not an audit report.
       - name: Audit dependencies
         working-directory: ${{ env.FRONTEND_DIR }}
-        run: npm audit --audit-level=high
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          python3 ../scripts/audit_gate.py --format npm \
+            --exceptions ../security-exceptions.json "$RUNNER_TEMP/npm-audit.json"
 
   # Cloudflare Pages deploy. The frontend is a static bundle, so it belongs on a
   # CDN rather than in a container.

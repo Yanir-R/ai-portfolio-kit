@@ -15,8 +15,10 @@ holds a secret that only Cloudflare should ever see; it is deployed by hand with
 
 `verify` runs on **pull requests and pushes**, needs no cloud credentials, and deploys nothing:
 
--   frontend: `npm ci`, typecheck, lint, format check, link-preview copy check, build, `npm audit --audit-level=high`
--   backend: `pip install`, `compileall`, import smoke check, `pytest`, `pip-audit`
+-   frontend: `npm ci`, typecheck, lint, format check, link-preview copy check, build, `npm audit` (critical and high fail)
+-   backend: `pip install --require-hashes` from the lock, `compileall`, import smoke check, `pytest`, `pip-audit` (every finding fails), and the audit gate's own tests
+
+Both audits go through `scripts/audit_gate.py`, which skips a finding only while `security-exceptions.json` holds an unexpired exception for it ([SECURITY.md](../../SECURITY.md#known-vulnerabilities-in-dependencies)).
 
 `deploy` is gated on `github.event_name == 'push'` and `needs: verify`. Both deploy jobs target **fixed service names with no per-PR isolation**, so running them for a pull request would overwrite the shared environment with unreviewed code, and two concurrent PRs would race for the same service.
 

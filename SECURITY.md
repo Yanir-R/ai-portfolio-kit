@@ -30,6 +30,24 @@ In scope:
 Not a vulnerability: reading anything under `backend/docs/`. That content is published by
 design, as [docs/PRIVACY.md](docs/PRIVACY.md) states.
 
+## Known vulnerabilities in dependencies
+
+CI audits the dependencies on every pull request and push: `pip-audit` on the backend's runtime
+lock, `npm audit` on the frontend. `scripts/audit_gate.py` reads each report and fails the build
+on every backend finding and every critical or high frontend finding, unless
+`security-exceptions.json` at the repository root lists it with an expiry date:
+
+```json
+{"exceptions": [{"id": "GHSA-xxxx-xxxx-xxxx", "package": "name", "severity": "high",
+                 "reason": "why it cannot be reached or fixed yet", "expires": "YYYY-MM-DD"}]}
+```
+
+An exception applies until the end of its `expires` day, which must be at most 30 days ahead.
+After that the build fails again until the dependency is fixed or someone renews the exception
+with a reason. Fix first; record an exception only when no fix exists, the fix is younger than
+14 days, or it needs a major upgrade that is not yet safe. Dependabot (`.github/dependabot.yml`)
+proposes grouped version updates once a month, for releases at least 14 days old.
+
 ## Supported versions
 
 Only `main`.

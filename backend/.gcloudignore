@@ -23,3 +23,6 @@ tests/
 evals/
 pytest.ini
 requirements-dev.txt
+requirements-dev.lock.txt
+requirements-audit.txt
+requirements-audit.lock.txt
