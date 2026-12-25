@@ -44,9 +44,10 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ${{ env.BACKEND_DIR }}
-        # requirements-dev.txt includes requirements.txt, so this installs the
-        # runtime dependencies plus pytest.
-        run: pip install -r requirements-dev.txt
+        # The hash-pinned lock of requirements-dev.txt (which includes
+        # requirements.txt): the runtime dependencies plus pytest, every package
+        # pinned to a version and its hashes (backend/README.md "Dependencies").
+        run: pip install --require-hashes -r requirements-dev.lock.txt
 
       - name: Compile sources
         working-directory: ${{ env.BACKEND_DIR }}
@@ -69,9 +70,12 @@ jobs:
 
       - name: Audit dependencies
         working-directory: ${{ env.BACKEND_DIR }}
+        # pip-audit and its own dependencies come from a hash-pinned lock too, in
+        # a venv of their own so they cannot change what the tests ran against.
         run: |
-          pip install pip-audit==2.10.1
-          pip-audit -r requirements.txt
+          python -m venv "$RUNNER_TEMP/audit-venv"
+          "$RUNNER_TEMP/audit-venv/bin/pip" install --require-hashes -r requirements-audit.lock.txt
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" --require-hashes --disable-pip -r requirements.lock.txt
 
   # Deploys only on push to main. The deploy targets fixed Cloud Run service
   # names, so running it for a pull request, or from the stale prod branch
@@ -121,8 +125,8 @@ jobs:
 
           WORKDIR /app
 
-          COPY requirements.txt .
-          RUN pip install --no-cache-dir -r requirements.txt
+          COPY requirements.lock.txt .
+          RUN pip install --no-cache-dir --require-hashes -r requirements.lock.txt
 
           COPY . .
 
@@ -151,6 +155,9 @@ jobs:
           evals/
           pytest.ini
           requirements-dev.txt
+          requirements-dev.lock.txt
+          requirements-audit.txt
+          requirements-audit.lock.txt
           EOL
 
           # Verify files
