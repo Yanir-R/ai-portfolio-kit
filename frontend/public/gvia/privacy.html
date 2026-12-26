@@ -13,7 +13,7 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}
 <body>
 <p><a href="/gvia">gvia by Yanir Rot</a></p>
 <h1>מדיניות פרטיות – gvia by Yanir Rot</h1>
-<p>עודכן: 23 בדצמבר 2026</p>
+<p>עודכן: 26 בדצמבר 2026</p>
 
 <p>gvia by Yanir Rot היא מערכת לניהול פניות גבייה לרשויות ולספקים. מפעיל אותה יניר רוט, והיא משמשת כיום משרד אחד. המערכת משתמשת ב-Google לשני דברים בלבד: כניסה למערכת עם חשבון Google, ושליחת מיילים מחשבון ה-Gmail של המשתמש שאישר זאת.</p>
 
@@ -36,12 +36,25 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}
 <p>אנחנו לא מוכרים מידע, לא משתמשים בו לפרסום, ולא מעבירים אותו לצד שלישי. המידע עובר רק דרך ספקי התשתית שהמערכת רצה עליהם: Google (שליחת המייל), Cloudflare (אירוח ואבטחה) ו-Resend (קבלת תשובות שהמשתמש העביר אליה בעצמו, ועותק נסתר של מיילים שאושרו ונשלחו, כדי שתזכורת תמשיך את אותה שיחה).</p>
 <p>השימוש של המערכת במידע שמתקבל מממשקי Google עומד ב-<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, כולל דרישות ה-Limited Use.</p>
 
+<h2>איך אנחנו מגינים על המידע</h2>
+<p>אנחנו מפעילים אמצעי אבטחה כדי להגן על המידע שמתקבל מ-Google ועל שאר המידע הרגיש שבמערכת:</p>
+<ul>
+<li><strong>הצפנה בהעברה:</strong> התקשורת עם המערכת ועם Google עוברת בחיבור מוצפן (HTTPS/TLS).</li>
+<li><strong>הצפנה באחסון של הרשאת השליחה:</strong> ההרשאה שמתקבלת מ-Google נשמרת כסוד מוצפן בשירות השליחה. היא לא מוצגת במסכי המערכת, ואנחנו לא מקבלים את סיסמת ה-Google שלכם.</li>
+<li><strong>הגבלת גישה:</strong> רק מי שכתובת המייל שלו ברשימה מאושרת יכול להיכנס למערכת, אחרי אימות הזהות. הגישה לניהול השרתים שמורה למפעיל המערכת.</li>
+<li><strong>אישור שליחה:</strong> מייל נשלח רק באישור עם מפתח אישור (passkey) של אדם מורשה, כפי שמתואר למעלה.</li>
+<li><strong>הרשאה מינימלית:</strong> אנחנו מבקשים רק הרשאת שליחה, ולכן המערכת לא יכולה לקרוא את התיבה שלכם. היא מקבלת רק תשובות שהמשתמש העביר אליה.</li>
+</ul>
+
+<h2>שמירת מידע</h2>
+<p>הרשאת השליחה נשמרת כל עוד המשתמש שולח מיילים דרך המערכת. תיעוד המיילים שנשלחו נשמר כל עוד הוא נדרש לטיפול בתיק הגבייה, או עד שמתקבלת בקשת מחיקה.</p>
+
 <h2>ביטול ומחיקה</h2>
 <p>אפשר לבטל בכל רגע את הגישה של המערכת בכתובת <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. לבקשת מחיקה של מידע, או לכל שאלה, אפשר לפנות אל יניר רוט דרך <a href="https://yanirrot.com">yanirrot.com</a>.</p>
 
 <div class="en">
 <h1>Privacy policy – gvia by Yanir Rot</h1>
-<p>Updated: 23 December 2026</p>
+<p>Updated: 26 December 2026</p>
 <p>gvia by Yanir Rot is a system for managing collection requests to authorities and suppliers. It is operated by Yanir Rot and currently serves one office. It uses Google only to sign users in and to send email from the Gmail account of a user who granted that permission.</p>
 <h2>Data we receive from Google</h2>
 <ul>
@@ -59,6 +72,17 @@ h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}
 <h2>Sharing</h2>
 <p>We do not sell data, use it for advertising, or share it with third parties. Data passes only through the infrastructure the system runs on: Google (sending), Cloudflare (hosting and security) and Resend (receiving replies the user forwards to it, and a hidden copy of emails that were approved and sent, so that a reminder continues the same conversation).</p>
 <p>The use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>How we protect your data</h2>
+<p>Security procedures are in place to protect the confidentiality of data received from Google and other sensitive data in the system:</p>
+<ul>
+<li><strong>Encryption in transit:</strong> communication with the system and with Google uses encrypted connections (HTTPS/TLS).</li>
+<li><strong>Encryption at rest of the send permission:</strong> the permission (OAuth token) received from Google is stored as an encrypted secret in the sending service. It is never shown in the app, and we never receive your Google password.</li>
+<li><strong>Access control:</strong> only people whose email address is on an approved list can enter the system, after verifying their identity. Administrative access to the servers is limited to the operator.</li>
+<li><strong>Approval of sending:</strong> an email is sent only with the passkey approval of an authorized person, as described above.</li>
+<li><strong>Minimum permission:</strong> we request permission to send only, so the system cannot read your mailbox. It receives only the replies the user forwards to it.</li>
+</ul>
+<h2>Data retention</h2>
+<p>The send permission is kept for as long as the user sends email through the system. The record of sent emails is kept for as long as it is needed to handle the collection case, or until deletion is requested.</p>
 <h2>Revoking and deletion</h2>
 <p>You can revoke access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. To request deletion or ask a question, contact Yanir Rot via <a href="https://yanirrot.com">yanirrot.com</a>.</p>
 </div>
