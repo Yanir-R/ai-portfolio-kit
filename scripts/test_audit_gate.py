@@ -60,6 +60,16 @@ class GateTest(unittest.TestCase):
     def test_exception_too_far_out_fails(self):
         self.assertEqual(self.run_gate("pip-audit", PIP, [self.exc("PYSEC-2026-1", "2027-06-01")])[0], 1)
 
+    def test_exception_exactly_thirty_days_out_passes(self):
+        # 2027-01-24 is 30 days after TODAY: the last date the cap allows
+        code, lines = self.run_gate("pip-audit", PIP, [self.exc("PYSEC-2026-1", "2027-01-24")])
+        self.assertEqual(code, 0, lines)
+
+    def test_exception_thirty_one_days_out_fails(self):
+        code, lines = self.run_gate("pip-audit", PIP, [self.exc("PYSEC-2026-1", "2027-01-25")])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("more than 30 days" in line for line in lines), lines)
+
     def test_exception_for_other_package_does_not_cover(self):
         self.assertEqual(self.run_gate("npm", NPM, [self.exc("GHSA-1111-2222-3333", "2027-01-01", "other")])[0], 1)
 
