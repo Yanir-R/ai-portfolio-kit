@@ -196,6 +196,11 @@ export interface ContactCopy {
         open: string;
         /** Under the button on a phone: what tapping it does. */
         note: string;
+        /**
+         * The visitor's first message, prefilled. The opening sentence always
+         * comes first and unchanged: the agent on the business number reads it
+         * to know the visitor came from the site. A topic goes on its own line.
+         */
         first: (topic?: string) => string;
     };
 }
@@ -330,7 +335,7 @@ export const CONTACT: Localized<ContactCopy> = {
             scan: 'סריקה פותחת את השיחה בטלפון',
             open: 'פתיחת וואטסאפ',
             note: 'נפתח באפליקציית וואטסאפ, עם הודעה אליי.',
-            first: (topic) => (topic ? `היי יניר, לגבי ${topic}: ` : 'היי יניר, '),
+            first: (topic) => `היי יניר, הגעתי דרך האתר שלך${topic ? `\nלגבי ${topic}: ` : ''}`,
         },
     },
     en: {
@@ -413,7 +418,8 @@ export const CONTACT: Localized<ContactCopy> = {
             scan: 'Scan to open the chat on your phone',
             open: 'Open WhatsApp',
             note: 'Opens in the WhatsApp app, with a message to me.',
-            first: (topic) => (topic ? `Hi Yanir, about ${topic}: ` : 'Hi Yanir, '),
+            first: (topic) =>
+                `Hi Yanir, I came from your website${topic ? `\nAbout ${topic}: ` : ''}`,
         },
     },
 };

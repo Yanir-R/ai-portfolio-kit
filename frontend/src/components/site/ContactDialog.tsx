@@ -20,6 +20,17 @@ import { ContactRequest } from '@/components/site/SiteDialogs';
  */
 const KINDS: ContactKind[] = FEATURES.whatsapp ? ['call', 'mail', 'whatsapp'] : ['call', 'mail'];
 
+/*
+ * A topic can be a whole question from the chat. In the WhatsApp link it is cut
+ * at a word: past this length the QR code gets too dense to scan, and a very
+ * long link does not fit in one at all.
+ */
+const WA_TOPIC_MAX = 40;
+const waTopic = (topic?: string): string | undefined =>
+    topic && topic.length > WA_TOPIC_MAX
+        ? `${topic.slice(0, WA_TOPIC_MAX).replace(/\s+\S*$/, '')}…`
+        : topic;
+
 interface Props {
     request: ContactRequest;
     onChange: (request: ContactRequest) => void;
@@ -34,7 +45,7 @@ const ContactDialog: React.FC<Props> = ({ request, onChange, onClose }) => {
     const note = [request.topic, request.pref, request.message].filter(Boolean).join(' · ');
     // Once the call is booked there is nothing left to choose between.
     const [booked, setBooked] = useState(false);
-    const waLink = whatsappUrl(copy.whatsapp.first(request.topic));
+    const waLink = whatsappUrl(copy.whatsapp.first(waTopic(request.topic)));
     // On a phone the window fills the screen and has to make room for the keyboard.
     useKeyboardFit(ref, useMediaQuery(PHONE_QUERY));
 
