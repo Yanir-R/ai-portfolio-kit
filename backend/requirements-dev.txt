@@ -1,7 +1,7 @@
 # Test-only dependencies. Kept out of requirements.txt so they never ship in the
 # container image.
 -r requirements.txt
-pytest==9.1.1
+pytest==9.2.0
 # Starlette's TestClient is an httpx client under the hood, so exercising the
 # app over HTTP - which is the only way to test middleware - needs httpx here.
-httpx==0.28.1
+httpx==0.29.0
